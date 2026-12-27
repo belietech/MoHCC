@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoHCC Cashbook | BELIETECH SYSTEMS</title>
+<meta name="author" content="Believe Ndokanga - BELIETECH SYSTEMS">
+<meta name="theme-color" content="#0b6e4f">
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eef2f5}
+header{background:#00695c;color:#fff;padding:14px;position:sticky;top:0;z-index:5}
+.card{background:#fff;margin:10px;padding:12px;border-radius:12px;box-shadow:0 1px 4px #0002}
+input,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+button{background:#00695c;color:#fff;border:0;font-weight:bold}.alt{background:#37474f}.red{background:#c62828}.gold{background:#ef6c00}
+.row{display:flex;gap:8px}.row>*{flex:1}table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border:1px solid #999;padding:6px;text-align:left}.num{text-align:right}.small{font-size:12px;color:#555}
+.hidden{display:none}.ok{color:green;font-weight:bold}.bad{color:red;font-weight:bold}
+canvas{border:1px solid #999;width:100%;height:140px;background:#fff;touch-action:none}
+body.theme-green header,body.theme-green button{background:#00695c}
+body.theme-blue header,body.theme-blue button{background:#0b5ed7}
+body.theme-purple header,body.theme-purple button{background:#6a1b9a}
+body.theme-maroon header,body.theme-maroon button{background:#7b1e26}
+body.theme-orange header,body.theme-orange button{background:#e65100}
+body.theme-teal header,body.theme-teal button{background:#00838f}
+body.theme-belietech header,body.theme-belietech button{background:linear-gradient(90deg,#123a6d,#007a87)}
+body.theme-dark{background:#121212;color:#eee}body.theme-dark header,body.theme-dark button{background:#222}
+body.theme-dark .card{background:#1e1e1e;color:#eee}
+body.theme-dark input,body.theme-dark select{background:#2a2a2a;color:#eee;border-color:#555}
+body.theme-dark .small{color:#bbb}
+body .alt{background:#37474f!important}body .gold{background:#ef6c00!important}body .red{background:#c62828!important}
+#sig{background:#fff!important;border:2px solid #999}#sigImg{background:#fff!important;padding:4px;border:1px solid #ccc}
+body.bg-white{background:#fff}body.bg-grey{background:#eef2f5}body.bg-cream{background:#fff8e1}
+body.bg-sky{background:#e3f2fd}body.bg-mint{background:#e8f5e9}body.bg-pink{background:#fce4ec}
+body.bg-lavender{background:#ede7f6}body.bg-darkbg{background:#121212}
+body.bg-white .card,body.bg-cream .card,body.bg-sky .card,body.bg-mint .card,body.bg-pink .card,body.bg-lavender .card{background:#fff;color:#111}
+body.bg-white,body.bg-cream,body.bg-sky,body.bg-mint,body.bg-pink,body.bg-lavender{color:#111}
+body.bg-white input,body.bg-cream input,body.bg-sky input,body.bg-mint input,body.bg-pink input,body.bg-lavender input,
+body.bg-white select,body.bg-cream select,body.bg-sky select,body.bg-mint select,body.bg-pink select,body.bg-lavender select{background:#fff;color:#111}
+</style></head><body>
+
+<div id="login" class="card"><div style="text-align:center">
+<div style="font-size:52px;font-weight:900;color:#063"><span style="color:#123">B</span>📗↗</div>
+<h2><span style="color:#123">BELIE</span><span style="color:#078">TECH</span> SYSTEMS</h2>
+<p class="small">BELIETECH Cashbook v1.0</p></div>
+<p class="small">© 2026 BELIETECH SYSTEMS<br>Developed by Believe Ndokanga</p>
+<input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button><p class="small">Default: admin / admin123</p></div>
+
+<div id="app" class="hidden"><header><b>📒 <span id="orgTitle">MoHCC CASHBOOK</span></b> <span id="who"></span>
+<span style="float:right" onclick="location.reload()">Logout</span><div id="dash"></div></header>
+
+<div class="card"><h3>Organisation Settings</h3>
+<input id="orgName" placeholder="Organisation name">
+<input id="orgAddr" placeholder="Address (NOT shown on reports)">
+<input id="bookTitle" placeholder="Book title">
+<button class="alt" onclick="saveOrg()">Save Organisation</button></div>
+
+<div class="card"><h3>Report Titles</h3>
+<label>Cashbook</label><input id="rtCash"><label>Bank Reconciliation</label><input id="rtRec">
+<label>Ledger</label><input id="rtLedger"><label>Trial Balance</label><input id="rtTB">
+<label>Income Statement</label><input id="rtIncome"><label>Financial Position</label><input id="rtSFP">
+<label>Debtors Control</label><input id="rtDebtors"><label>Creditors Control</label><input id="rtCreditors">
+<button class="alt" onclick="saveTitles()">Save Titles</button></div>
+
+<div class="card"><h3>Theme / Colour</h3>
+<select id="themeSel" onchange="setTheme(this.value)">
+<option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option>
+<option value="maroon">Maroon</option><option value="orange">Orange</option><option value="teal">Teal</option>
+<option value="belietech">BELIETECH</option><option value="dark">Dark</option></select>
+<label>Background</label><select id="bgSel" onchange="setBg(this.value)">
+<option value="grey">Light Grey</option><option value="white">White</option><option value="cream">Cream</option>
+<option value="sky">Light Blue</option><option value="mint">Light Green</option><option value="pink">Light Pink</option>
+<option value="lavender">Lavender</option><option value="darkbg">Dark</option></select></div>
+
+<div class="card"><h3>Rates to USD</h3><div class="row">
+<input id="rzwg" type="number" step="any" placeholder="1 USD=? ZWG/ZWD">
+<input id="rzar" type="number" step="any" placeholder="1 USD=? ZAR"></div>
+<button class="alt" onclick="saveRates()">Save Rates</button>
+<label>Lock up to</label><input id="lockD" type="date">
+<button class="gold" onclick="setLock()">Set Lock</button></div>
+
+<div class="card"><h3>Projects (Fixed)</h3><div id="projects"></div>
+<p class="small"><b>NPH PROJECTS:</b> USD Bank 407 | ZWG/ZWD Bank 080 | ZAR Bank 406<br>
+<b>HAB:</b> USD Bank 405 | ZWG/ZWD Bank 081 | ZAR Bank 406</p></div>
+
+<div class="card"><h3>Opening Balance (Cash / Bank)</h3><select id="oproj"></select>
+<div class="row"><input id="odate" type="date">
+<select id="ocur"><option>USD</option><option value="ZWG">ZWG/ZWD</option><option>ZAR</option></select></div>
+<div class="row"><select id="otype"><option>Cash</option><option>Bank</option></select>
+<input id="oamt" type="number" step="any" placeholder="Amount"></div>
+<select id="oside"><option value="dr">Dr Positive</option><option value="cr">Cr Overdraft</option></select>
+<button class="gold" onclick="addOpening()">Save Opening</button>
+<button class="alt" onclick="loadOpening()">Load Opening</button></div>
+
+<div class="card"><h3>Add / Edit Entry</h3><input type="hidden" id="eid">
+<select id="eproj" onchange="updateAcct()"></select>
+<div class="row"><input id="edate" type="date">
+<select id="ecur" onchange="updateAcct()"><option>USD</option><option value="ZWG">ZWG/ZWD</option></select></div>
+<label><input type="checkbox" id="ezar" style="width:auto" onchange="updateAcct()"> <b>ZAR</b> Bank 406</label>
+<select id="ecat" onchange="updateAcct()">
+<option>Cash Receipt</option><option>Cash Payment</option>
+<option>Bank Deposit (Contra)</option><option>Bank Withdrawal (Contra)</option>
+<option>Bank Receipt</option><option>Bank Payment</option><option>Cash</option></select>
+<input id="eacct" readonly><input id="eref" placeholder="Ref">
+<input id="edesc" placeholder="Particulars">
+<input id="epayor" placeholder="Payor"><input id="epayee" placeholder="Payee">
+<input id="evote" placeholder="HSF Vote" list="votes"><datalist id="votes"></datalist>
+<div class="row"><input id="erec" type="number" step="any" placeholder="Received / Contra">
+<input id="epay" type="number" step="any" placeholder="Paid"></div>
+<p class="small">Deposit: Dr Bank Cr Cash. Withdrawal: Dr Cash Cr Bank.</p>
+<label><input type="checkbox" id="eclear" style="width:auto"> Cleared in bank</label><br>
+<label><input type="checkbox" id="ebank" style="width:auto"> Updated from statement</label>
+<button onclick="saveEntry()">SAVE ENTRY</button><button class="alt" onclick="clearForm()">Clear</button></div>
+
+<div class="card"><h3>1. Cashbook: Cash &amp; Bank Columns</h3>
+<div class="row"><select id="fproj" onchange="render()"></select>
+<select id="fcur" onchange="render()"><option>USD</option><option value="ZWG">ZWG/ZWD</option><option>ZAR</option></select></div>
+<div class="row"><input id="fromD" type="date" onchange="render()"><input id="toD" type="date" onchange="render()"></div>
+<div id="tbook" style="overflow:auto"></div><div class="row">
+<button class="gold" onclick="printPDF()">PDF</button><button class="alt" onclick="exportExcel()">Excel</button></div>
+<div id="entryBtns"></div></div>
+
+<div class="card"><h3>2. Bank Reconciliation</h3><div id="updated"></div>
+<input id="stmtBal" type="number" step="any" placeholder="Statement balance">
+<button onclick="saveRec()">Save Statement</button><div id="rec"></div></div>
+
+<div class="card"><h3>3. Ledger by Vote</h3><select id="lvote" onchange="render()"></select><div id="ledger"></div></div>
+
+<div class="card"><h3>4. Trial Balance + Final Accounts</h3>
+<label><input type="checkbox" id="showZero" style="width:auto" onchange="render()"> Include zero balances</label>
+<div id="tb"></div><div id="final"></div></div>
+
+<div class="card"><h3>5. Debtors / Creditors Control</h3>
+<select id="ctype"><option value="R">Receivable</option><option value="P">Payable</option></select>
+<input id="cname" placeholder="Name"><div class="row">
+<select id="ccur"><option>USD</option><option value="ZWG">ZWG/ZWD</option><option>ZAR</option></select>
+<input id="camt" type="number" step="any" placeholder="Total"></div>
+<div class="row"><input id="cpaid" type="number" step="any" placeholder="Paid"><input id="cdue" type="date"></div>
+<button onclick="addControl()">Add Control</button><div id="controls"></div><div id="controlT" style="overflow:auto"></div>
+<select id="tcontrol"></select>
+<select id="ttype"><option value="charge">Charge</option><option value="pay">Payment / Receipt</option></select>
+<input id="tdate" type="date"><input id="tdesc" placeholder="Description">
+<input id="tamt" type="number" step="any" placeholder="Amount">
+<button class="gold" onclick="addTrans()">Post Transaction</button><div id="transList"></div></div>
+
+<div class="card"><h3>HSF Votes</h3><div id="voteList"></div>
+<input id="newVote" placeholder="New vote"><button class="alt" onclick="addVote()">Add Vote</button></div>
+
+<div class="card"><h3>Users &amp; Audit</h3>
+<div class="row"><input id="nu" placeholder="Username"><input id="np" placeholder="Password"></div>
+<select id="nrole"><option>Clerk</option><option>Accountant</option><option>Admin</option><option>Viewer</option></select>
+<button class="alt" onclick="addUser()">Add User</button>
+<button class="gold" onclick="changePass()">Change Password</button>
+<div id="users"></div><div id="audit" class="small"></div></div>
+
+<input id="signName" placeholder="Full name"><input id="signTitle" placeholder="Title">
+<div class="card"><h3>Signature</h3><canvas id="sig" width="600" height="200"></canvas>
+<div class="row"><button class="alt" onclick="clearSig()">Clear</button>
+<button onclick="saveSig()">Save Signature</button></div><img id="sigImg" style="max-width:220px"></div>
+
+<div class="card"><h3>Backup</h3><button class="alt" onclick="backup()">Export Backup</button>
+<input type="file" accept=".json" onchange="restore(event)"></div></div>
+
+<script>window.onerror=(m,s,l)=>alert('ERROR: '+m+' Line: '+l);</script>
+<script>
+let DB=JSON.parse(localStorage.getItem('mohccV3')||'null')||{theme:'green',bg:'grey',orgName:'',orgAddr:'',bookTitle:'MoHCC CASHBOOK',rates:{ZWG:0,ZAR:0},current:'',role:'',lock:'',users:[{u:'admin',p:'admin123',role:'Admin'}],audit:[],recs:{},signature:'',projects:[{id:1,name:'NPH PROJECTS'},{id:2,name:'HAB'}],entries:[],controls:[],trans:[]};
+const $=i=>document.getElementById(i),save=()=>localStorage.setItem('mohccV3',JSON.stringify(DB));
+const M=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const PN=id=>id==2?'HAB':'NPH PROJECTS';
+const normCur=c=>c=='ZWD'?'ZWG':c;
+const USD=(c,a)=>normCur(c)=='USD'?a:(DB.rates[normCur(c)]?a/DB.rates[normCur(c)]:0);
+const canEdit=()=>DB.role!='Viewer',isAdmin=()=>DB.role=='Admin';
+function defTitles(){return{cash:'Cashbook',rec:'Bank Reconciliation Statement',ledger:'Ledger Account',tb:'Trial Balance',income:'Detailed Income and Expenditure Account',sfp:'Statement of Financial Position',debtors:'Debtors Control Account',creditors:'Creditors Control Account'};}
+function T(k){DB.titles=Object.assign(defTitles(),DB.titles||{});return DB.titles[k];}
+function prepHTML(){return `<div class="small" style="margin-top:10px"><b>Prepared by:</b> ${DB.signName||DB.current||''}<br><b>Title:</b> ${DB.signTitle||''}<br><b>Organisation:</b> ${DB.orgName||''}<br><b>Signature:</b> ${DB.signature?'<br><img src="'+DB.signature+'" style="max-width:180px;background:#fff">':'________________________'}<br><b>Powered by BELIETECH SYSTEMS</b></div>`;}
+function guard(){if(!canEdit()){alert('Viewer cannot edit');return false;}return true;}
+function log(a){DB.audit.unshift({t:new Date().toLocaleString(),u:DB.current,role:DB.role,a});DB.audit=DB.audit.slice(0,500);}
+function setTheme(t){DB.theme=t;applyTheme();save();}
+function setBg(b){DB.bg=b;applyTheme();save();}
+function applyTheme(){document.body.className='theme-'+(DB.theme||'green')+' bg-'+(DB.bg||'grey');
+if($('themeSel'))$('themeSel').value=DB.theme||'green';if($('bgSel'))$('bgSel').value=DB.bg||'grey';}
+function acctFor(pid,cur){cur=normCur(cur);if(cur=='ZAR')return'406';
+if(pid==1)return cur=='USD'?'407':'080';
+if(pid==2)return cur=='USD'?'405':'081';return'';}
+function ensureProjects(){
+if(!DB.projects)DB.projects=[];
+let nph=DB.projects.find(p=>p.name.toUpperCase().includes('NPH'));
+let hab=DB.projects.find(p=>p.name.toUpperCase().includes('HAB'));
+let oldH=hab?hab.id:null;
+DB.projects=[{id:1,name:'NPH PROJECTS'},{id:2,name:'HAB'}];
+(DB.entries||[]).forEach(e=>{e.pid=(e.pid==oldH||e.pid==2)?2:1;});
+}
+function addProject(){alert('Only NPH PROJECTS and HAB are allowed');}
+function renameProject(id){alert('NPH PROJECTS and HAB are fixed projects');}
+function isContra(e){return /Deposit|Withdrawal/.test(e.cat||'');}
+function cols(e){let a=(e.rec||0)+(e.pay||0),c=e.cat||'Cash';
+if(/Deposit/.test(c))return{cashRec:0,bankRec:a,cashPay:a,bankPay:0};
+if(/Withdrawal/.test(c))return{cashRec:a,bankRec:0,cashPay:0,bankPay:a};
+if(c=='Cash Payment')return{cashRec:0,bankRec:0,cashPay:e.pay||e.rec||0,bankPay:0};
+if(/Cash/.test(c))return{cashRec:e.rec||0,bankRec:0,cashPay:e.pay||0,bankPay:0};
+return{cashRec:0,bankRec:e.rec||0,cashPay:0,bankPay:e.pay||0};}
+function balCash(pid,cur,list){return(list||DB.entries).filter(e=>e.pid==pid&&normCur(e.cur)==normCur(cur)).reduce((s,e)=>s+cols(e).cashRec-cols(e).cashPay,0);}
+function balBank(pid,cur,list){return(list||DB.entries).filter(e=>e.pid==pid&&normCur(e.cur)==normCur(cur)).reduce((s,e)=>s+cols(e).bankRec-cols(e).bankPay,0);}
+function entryCur(){return $('ezar').checked?'ZAR':$('ecur').value;}
+function updateAcct(){let cur=entryCur(),cat=$('ecat').value,acc=acctFor(+$('eproj').value,cur);
+$('ecur').disabled=$('ezar').checked;
+$('eacct').value=/Deposit/.test(cat)?'CONTRA: Dr Bank '+acc+' / Cr Cash':
+/Withdrawal/.test(cat)?'CONTRA: Dr Cash / Cr Bank '+acc:
+/Cash/.test(cat)?'CASH - '+cur:'Bank '+acc+' - '+cur;
+if(isContra({cat}))$('evote').value='Contra';return acc;}
+function login(){ensureProjects();let u=DB.users.find(x=>x.u==$('lu').value.trim()&&x.p==$('lp').value);
+if(!u)return alert('Wrong login');DB.current=u.u;DB.role=u.role;log('Login');save();
+$('login').classList.add('hidden');$('app').classList.remove('hidden');
+$('who').textContent='| '+DB.current+' ('+DB.role+')';
+$('edate').value=new Date().toISOString().slice(0,10);initSig();render();}
+function saveOrg(){if(!isAdmin())return alert('Admin only');DB.orgName=$('orgName').value.trim();
+DB.orgAddr=$('orgAddr').value.trim();DB.bookTitle=$('bookTitle').value.trim()||'MoHCC CASHBOOK';save();render();alert('Saved');}
+function saveTitles(){if(!isAdmin())return alert('Admin only');DB.titles=Object.assign(defTitles(),DB.titles||{});
+[['cash','rtCash'],['rec','rtRec'],['ledger','rtLedger'],['tb','rtTB'],['income','rtIncome'],['sfp','rtSFP'],['debtors','rtDebtors'],['creditors','rtCreditors']]
+.forEach(([k,id])=>DB.titles[k]=$(id).value.trim()||defTitles()[k]);save();render();alert('Saved');}
+function saveRates(){DB.rates.ZWG=+$('rzwg').value||0;DB.rates.ZAR=+$('rzar').value||0;save();render();}
+function setLock(){if(!isAdmin())return alert('Admin only');DB.lock=$('lockD').value;save();render();}
+function locked(d){return DB.lock&&d<=DB.lock;}
+function saveEntry(){if(!guard())return;if(locked($('edate').value))return alert('Locked');
+let cur=entryCur(),cat=$('ecat').value,contra=isContra({cat});
+let acc=/Cash Receipt|Cash Payment|^Cash$/.test(cat)?'CASH':acctFor(+$('eproj').value,cur);
+let e={id:$('eid').value||Date.now(),pid:+$('eproj').value,date:$('edate').value,cur,cat,acct:acc,
+ref:$('eref').value,desc:$('edesc').value||cat,payor:$('epayor').value,payee:$('epayee').value,
+vote:contra?'Contra':($('evote').value||'Unallocated'),
+rec:contra?(+$('erec').value||0):cat=='Cash Payment'?0:(+$('erec').value||0),
+pay:contra?0:cat=='Cash Payment'?(+$('epay').value||+$('erec').value||0):(+$('epay').value||0),
+clear:$('eclear').checked,bank:$('ebank').checked};
+if(!e.date||(!e.rec&&!e.pay))return alert('Fill date and amount');
+let i=DB.entries.findIndex(x=>x.id==e.id);i>=0?DB.entries[i]=e:DB.entries.push(e);
+log(e.desc+' '+cat);save();clearForm();render();}
+function clearForm(){['eid','eref','edesc','epayor','epayee','evote','erec','epay'].forEach(i=>$(i).value='');
+$('eclear').checked=$('ebank').checked=$('ezar').checked=false;$('ecat').value='Cash Receipt';updateAcct();}
+function editEntry(id){let e=DB.entries.find(x=>x.id==id);if(locked(e.date))return alert('Locked');
+$('eid').value=e.id;$('eproj').value=e.pid;$('edate').value=e.date;$('ezar').checked=e.cur=='ZAR';
+if(e.cur!='ZAR')$('ecur').value=normCur(e.cur);$('ecat').value=e.cat||'Cash';$('eref').value=e.ref;
+$('edesc').value=e.desc;$('epayor').value=e.payor||'';$('epayee').value=e.payee||'';
+$('evote').value=e.vote;$('erec').value=e.rec||'';$('epay').value=e.pay||'';
+$('eclear').checked=e.clear;$('ebank').checked=e.bank;updateAcct();}
+function delEntry(id){if(confirm('Delete?')){DB.entries=DB.entries.filter(x=>x.id!=id);save();render();}}
+function addControl(){DB.controls.push({id:Date.now(),type:$('ctype').value,name:$('cname').value,cur:$('ccur').value,amt:+$('camt').value||0,paid:+$('cpaid').value||0,due:$('cdue').value});save();render();}
+function delControl(id){DB.controls=DB.controls.filter(x=>x.id!=id);save();render();}
+function addUser(){if(!isAdmin())return alert('Admin only');DB.users.push({u:$('nu').value,p:$('np').value,role:$('nrole').value});save();render();}
+function changePass(){let n=prompt('New password');if(n){DB.users.find(x=>x.u==DB.current).p=n;save();}}
+function saveRec(){DB.recs[$('fproj').value+'_'+$('fcur').value]=+$('stmtBal').value||0;save();render();}
+function defVotes(){return['Opening Balance','Contra','HSF401 User Fees / Hospital Fees','HSF402 Medical Aid Receipts','HSF403 Government Grants','HSF404 Donations / Partner Support','HSF405 Interest Received','HSF406 Fundraising','HSF407 Other Income','HSF501 Employment Costs / Human Resources','HSF502 Drugs and Medical Supplies','HSF503 Institutional Provisions','HSF504 Fuel, Oil and Lubricants','HSF505 Utilities','HSF506 Maintenance - Vehicles and Equipment','HSF507 Maintenance - Buildings and Infrastructure','HSF508 Administration','HSF509 Travel and Subsistence','HSF510 Training and Workshops','HSF511 Capital Equipment','HSF512 Capital Works','Bank Charges','TD Receipts','Tuckshop Sales','Farm Sales'];}
+function ensureVotes(){if(!DB.votes)DB.votes=[];defVotes().forEach(v=>{if(!DB.votes.includes(v))DB.votes.push(v);});}
+function addVote(){if(!isAdmin())return alert('Admin only');let v=$('newVote').value.trim();if(v){DB.votes.push(v);save();render();}}
+function renameVote(i){if(!isAdmin())return alert('Admin only');let n=prompt('Rename',DB.votes[i]);
+if(n){DB.entries.forEach(e=>{if(e.vote==DB.votes[i])e.vote=n;});DB.votes[i]=n;save();render();}}
+function deleteVote(i){if(!isAdmin())return alert('Admin only');if(confirm('Delete?')){DB.votes.splice(i,1);save();render();}}
+function addTrans(){let c=DB.controls.find(x=>x.id==$('tcontrol').value);if(!c)return alert('Add control first');
+let a=+$('tamt').value||0;$('ttype').value=='charge'?c.amt+=a:c.paid+=a;
+DB.trans.unshift({id:Date.now(),cid:c.id,date:$('tdate').value,desc:$('tdesc').value,type:$('ttype').value,amt:a});save();render();}
+function addOpening(){let pid=+$('oproj').value,cur=$('ocur').value,type=$('otype').value,a=+$('oamt').value||0;
+if(!$('odate').value||!a)return alert('Enter date/amount');
+DB.entries=DB.entries.filter(e=>!(e.pid==pid&&normCur(e.cur)==cur&&e.vote=='Opening Balance'&&
+(type=='Cash'?cols(e).cashRec+cols(e).cashPay>0:cols(e).bankRec+cols(e).bankPay>0)));
+DB.entries.push({id:Date.now(),pid,date:$('odate').value,cur,cat:type=='Cash'?'Cash Receipt':'Bank Receipt',
+acct:type=='Cash'?'CASH':acctFor(pid,cur),ref:'OB',desc:type+' Opening Balance',payor:'',payee:'',
+vote:'Opening Balance',rec:$('oside').value=='dr'?a:0,pay:$('oside').value=='cr'?a:0,clear:true,bank:false});
+save();render();alert('Saved');}
+function loadOpening(){let type=$('otype').value;
+let e=DB.entries.find(x=>x.pid==$('oproj').value&&normCur(x.cur)==$('ocur').value&&x.vote=='Opening Balance'&&
+(type=='Cash'?cols(x).cashRec+cols(x).cashPay>0:cols(x).bankRec+cols(x).bankPay>0));
+if(!e)return alert('No opening');$('odate').value=e.date;$('oamt').value=e.rec||e.pay;$('oside').value=e.rec?'dr':'cr';}
+function selected(){let pid=+$('fproj').value,cur=$('fcur').value,f=$('fromD').value,t=$('toD').value;
+let before=DB.entries.filter(e=>e.pid==pid&&normCur(e.cur)==cur&&f&&e.date<f);
+return{pid,cur,bfCash:balCash(pid,cur,before),bfBank:balBank(pid,cur,before),
+list:DB.entries.filter(e=>e.pid==pid&&normCur(e.cur)==cur&&(!f||e.date>=f)&&(!t||e.date<=t)).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id)};}
+function tHTML(){let s=selected(),ob=s.list.filter(e=>e.vote=='Opening Balance');
+let baseCash=s.bfCash+ob.reduce((a,e)=>a+cols(e).cashRec-cols(e).cashPay,0);
+let baseBank=s.bfBank+ob.reduce((a,e)=>a+cols(e).bankRec-cols(e).bankPay,0);
+let normal=s.list.filter(e=>e.vote!='Opening Balance');
+let ref=$('fromD').value||(normal[0]&&normal[0].date)||new Date().toISOString().slice(0,10);
+let y=+ref.slice(0,4),m=+ref.slice(5,7),fmt=(Y,M,D)=>Y+'-'+String(M).padStart(2,'0')+'-'+String(D).padStart(2,'0');
+let bf=fmt(y,m,1),last=fmt(y,m,new Date(y,m,0).getDate()),next=m==12?fmt(y+1,1,1):fmt(y,m+1,1);
+let dr=[],cr=[];
+baseCash>=0?dr.push({date:bf,desc:'Balance b/f',cash:baseCash,bank:0}):cr.push({date:bf,desc:'Balance b/f',cash:-baseCash,bank:0});
+baseBank>=0?dr.push({date:bf,desc:'Balance b/f',cash:0,bank:baseBank}):cr.push({date:bf,desc:'Balance b/f (Overdraft)',cash:0,bank:-baseBank});
+normal.forEach(e=>{let c=cols(e),d=e.desc+(isContra(e)?' (Contra)':'')+'<br><span class="small">'+e.vote+' | '+e.cat+'</span>';
+if(c.cashRec||c.bankRec)dr.push({date:e.date,desc:d,who:e.payor||'',ref:e.ref,cash:c.cashRec,bank:c.bankRec});
+if(c.cashPay||c.bankPay)cr.push({date:e.date,desc:d,who:e.payee||'',ref:e.ref,cash:c.cashPay,bank:c.bankPay});});
+let cfCash=baseCash+normal.reduce((a,e)=>a+cols(e).cashRec-cols(e).cashPay,0);
+let cfBank=baseBank+normal.reduce((a,e)=>a+cols(e).bankRec-cols(e).bankPay,0);
+cfCash>=0?cr.push({date:last,desc:'Balance c/f',cash:cfCash,bank:0}):dr.push({date:last,desc:'Balance c/f',cash:-cfCash,bank:0});
+cfBank>=0?cr.push({date:last,desc:'Balance c/f',cash:0,bank:cfBank}):dr.push({date:last,desc:'Balance c/f (Overdraft)',cash:0,bank:-cfBank});
+let h=`<h3 style="text-align:center">${DB.orgName||''}</h3><h4 style="text-align:center">${DB.bookTitle}</h4>
+<h4 style="text-align:center">${T('cash')} - ${PN(s.pid)} - ${s.cur} (Bank ${acctFor(s.pid,s.cur)})</h4>
+<table><tr><th colspan="6">Dr RECEIPTS</th><th colspan="6">Cr PAYMENTS</th></tr>
+<tr><th>Date</th><th>Particulars</th><th>Payor</th><th>Ref</th><th>Cash</th><th>Bank</th>
+<th>Date</th><th>Particulars</th><th>Payee</th><th>Ref</th><th>Cash</th><th>Bank</th></tr>`;
+for(let i=0;i<Math.max(dr.length,cr.length);i++){let d=dr[i],c=cr[i];
+h+=`<tr><td>${d?d.date:''}</td><td>${d?d.desc:''}</td><td>${d?d.who||'':''}</td><td>${d?d.ref||'':''}</td>
+<td class="num">${d&&d.cash?M(d.cash):''}</td><td class="num">${d&&d.bank?M(d.bank):''}</td>
+<td>${c?c.date:''}</td><td>${c?c.desc:''}</td><td>${c?c.who||'':''}</td><td>${c?c.ref||'':''}</td>
+<td class="num">${c&&c.cash?M(c.cash):''}</td><td class="num">${c&&c.bank?M(c.bank):''}</td></tr>`;}
+return h+`<tr><th colspan="4">TOTAL</th><th class="num">${M(dr.reduce((a,x)=>a+x.cash,0))}</th><th class="num">${M(dr.reduce((a,x)=>a+x.bank,0))}</th>
+<th colspan="4">TOTAL</th><th class="num">${M(cr.reduce((a,x)=>a+x.cash,0))}</th><th class="num">${M(cr.reduce((a,x)=>a+x.bank,0))}</th></tr>
+<tr><td>${next}</td><td colspan="3"><b>Balance b/f</b></td><td class="num"><b>${cfCash>=0?M(cfCash):''}</b></td><td class="num"><b>${cfBank>=0?M(cfBank):''}</b></td>
+<td>${next}</td><td colspan="3"><b>${cfCash<0||cfBank<0?'Balance b/f (Overdraft)':''}</b></td>
+<td class="num"><b>${cfCash<0?M(-cfCash):''}</b></td><td class="num"><b>${cfBank<0?M(-cfBank):''}</b></td></tr></table>`+prepHTML();}
+function controlTHTML(type){let isD=type=='R',items=DB.controls.filter(x=>x.type==type);
+let trans=(DB.trans||[]).filter(t=>{let c=DB.controls.find(x=>x.id==t.cid);return c&&c.type==type;});
+let dr=[],cr=[];
+items.forEach(c=>{let o=Math.max(0,c.amt-trans.filter(t=>t.cid==c.id&&t.type=='charge').reduce((a,t)=>a+t.amt,0));
+let p=Math.max(0,c.paid-trans.filter(t=>t.cid==c.id&&t.type=='pay').reduce((a,t)=>a+t.amt,0));
+if(o)(isD?dr:cr).push({desc:c.name+' Opening',amt:o});if(p)(isD?cr:dr).push({desc:c.name+' Paid',amt:p});});
+trans.forEach(t=>{let c=DB.controls.find(x=>x.id==t.cid)||{},r={date:t.date,desc:c.name+' '+t.desc,amt:t.amt};
+isD?(t.type=='charge'?dr.push(r):cr.push(r)):(t.type=='pay'?dr.push(r):cr.push(r));});
+let b=items.reduce((a,c)=>a+Math.max(0,c.amt-c.paid),0);
+isD?cr.push({desc:'Balance c/f',amt:b}):dr.push({desc:'Balance c/f',amt:b});
+let h=`<h4 style="text-align:center">${isD?T('debtors'):T('creditors')}</h4><table><tr><th colspan="3">Dr</th><th colspan="3">Cr</th></tr>`;
+for(let i=0;i<Math.max(dr.length,cr.length);i++){let d=dr[i],c=cr[i];
+h+=`<tr><td>${d?d.date||'':''}</td><td>${d?d.desc:''}</td><td class="num">${d?M(d.amt):''}</td>
+<td>${c?c.date||'':''}</td><td>${c?c.desc:''}</td><td class="num">${c?M(c.amt):''}</td></tr>`;}
+return h+'</table>';}
+function render(){ensureVotes();ensureProjects();applyTheme();DB.titles=Object.assign(defTitles(),DB.titles||{});
+$('orgTitle').textContent=DB.bookTitle||'MoHCC CASHBOOK';
+[['orgName',DB.orgName],['orgAddr',DB.orgAddr],['bookTitle',DB.bookTitle],['rtCash',DB.titles.cash],['rtRec',DB.titles.rec],
+['rtLedger',DB.titles.ledger],['rtTB',DB.titles.tb],['rtIncome',DB.titles.income],['rtSFP',DB.titles.sfp],
+['rtDebtors',DB.titles.debtors],['rtCreditors',DB.titles.creditors]]
+.forEach(([id,v])=>{if(document.activeElement.id!=id)$(id).value=v||'';});
+$('votes').innerHTML=DB.votes.map(v=>`<option value="${v}">`).join('');
+$('voteList').innerHTML=DB.votes.map((v,i)=>`<div class="row"><button class="alt" onclick="renameVote(${i})">✏️ ${v}</button><button class="red" onclick="deleteVote(${i})">🗑</button></div>`).join('');
+$('rzwg').value=DB.rates.ZWG||'';$('rzar').value=DB.rates.ZAR||'';$('lockD').value=DB.lock||'';
+let old=$('fproj').value,oldE=$('eproj').value,oldO=$('oproj').value;
+let opts='<option value="1">NPH PROJECTS</option><option value="2">HAB</option>';
+$('eproj').innerHTML=opts;$('fproj').innerHTML=opts;$('oproj').innerHTML=opts;
+if(old)$('fproj').value=old;if(oldE)$('eproj').value=oldE;if(oldO)$('oproj').value=oldO;
+let tot=0;$('projects').innerHTML=DB.projects.map(p=>`<div class="card"><b>${p.name}</b><br>`+
+['USD','ZWG','ZAR'].map(c=>{let cash=balCash(p.id,c),bank=balBank(p.id,c);tot+=USD(c,cash+bank);
+return c+' Cash <b>'+M(cash)+'</b> | Bank '+acctFor(p.id,c)+' <b>'+M(bank)+'</b>';}).join('<br>')+'</div>').join('');
+$('dash').innerHTML=(DB.orgName?DB.orgName+'<br>':'')+'Cash+Bank USD <b>'+M(tot)+'</b>';
+updateAcct();$('tbook').innerHTML=tHTML();let s=selected();
+$('entryBtns').innerHTML=s.list.map(e=>`<div class="row"><button class="alt" onclick="editEntry(${e.id})">✏️ ${e.date} ${e.desc} ${e.cat}</button><button class="red" onclick="delEntry(${e.id})">🗑</button></div>`).join('');
+let all=DB.entries.filter(e=>e.pid==s.pid&&normCur(e.cur)==s.cur);
+$('updated').innerHTML='<b>Updated:</b>'+(all.filter(e=>e.bank).map(e=>`<br>${e.date} ${e.desc}`).join('')||' None');
+let cb=balBank(s.pid,s.cur),outR=all.filter(e=>!e.clear).reduce((a,e)=>a+cols(e).bankRec,0),
+outP=all.filter(e=>!e.clear).reduce((a,e)=>a+cols(e).bankPay,0),stmt=DB.recs[s.pid+'_'+s.cur];
+$('stmtBal').value=stmt==undefined?'':stmt;let exp=cb+outP-outR,diff=stmt==undefined?null:stmt-exp;
+$('rec').innerHTML=`<h4 style="text-align:center">${T('rec')} Bank ${acctFor(s.pid,s.cur)} ${PN(s.pid)}</h4>
+<table><tr><td>Cash separate</td><td class="num">${M(balCash(s.pid,s.cur))}</td></tr>
+<tr><td>Bank balance</td><td class="num">${M(cb)}</td></tr>
+<tr><td>Add unpresented</td><td class="num">${M(outP)}</td></tr>
+<tr><td>Less outstanding</td><td class="num">(${M(outR)})</td></tr>
+<tr><th>Expected</th><th class="num">${M(exp)}</th></tr>
+<tr><th>Difference</th><th class="num">${diff===null?'-':M(diff)}</th></tr></table>`+prepHTML();
+let votes=[...new Set(DB.entries.filter(e=>!isContra(e)).map(e=>e.vote))].sort(),oldV=$('lvote').value;
+$('lvote').innerHTML=votes.map(v=>`<option>${v}</option>`).join('')||'<option>No entries</option>';
+if(oldV)$('lvote').value=oldV;let lv=$('lvote').value,le=DB.entries.filter(e=>e.vote==lv&&!isContra(e));
+$('ledger').innerHTML=`<h4 style="text-align:center">${T('ledger')} - ${lv}</h4><table>`+
+Array.from({length:Math.max(le.filter(e=>e.pay).length,le.filter(e=>e.rec).length)},(_,i)=>{
+let d=le.filter(e=>e.pay)[i],c=le.filter(e=>e.rec)[i];
+return `<tr><td>${d?d.date:''}</td><td>${d?d.desc:''}</td><td class="num">${d?M(d.pay):''}</td>
+<td>${c?c.date:''}</td><td>${c?c.desc:''}</td><td class="num">${c?M(c.rec):''}</td></tr>`;}).join('')+'</table>'+prepHTML();
+let led={};DB.entries.filter(e=>!isContra(e)).forEach(e=>{let k=e.vote+'|'+normCur(e.cur);led[k]=led[k]||{r:0,p:0};led[k].r+=e.rec;led[k].p+=e.pay;});
+let cBal=x=>Math.max(0,x.amt-x.paid);
+let recUSD=DB.controls.filter(x=>x.type=='R').reduce((a,x)=>a+USD(x.cur,cBal(x)),0);
+let payUSD=DB.controls.filter(x=>x.type=='P').reduce((a,x)=>a+USD(x.cur,cBal(x)),0);
+let lines=[],drT=0,crT=0;
+DB.projects.forEach(p=>['USD','ZWG','ZAR'].forEach(c=>{
+[['Cash',balCash(p.id,c)],['Bank '+acctFor(p.id,c),balBank(p.id,c)]].forEach(([l,v])=>{
+let b=USD(c,v);if(b){lines.push([PN(p.id)+' '+l+' '+c,b>0?b:0,b<0?-b:0]);drT+=b>0?b:0;crT+=b<0?-b:0;}});}));
+Object.keys(led).forEach(k=>{let[v,c]=k.split('|'),d=USD(c,led[k].p),cr=USD(c,led[k].r);lines.push([v+' '+c,d,cr]);drT+=d;crT+=cr;});
+lines.push(['Receivables',recUSD,0],['Accum Rec',0,recUSD],['Accum Pay',payUSD,0],['Payables',0,payUSD]);
+drT+=recUSD+payUSD;crT+=recUSD+payUSD;
+$('tb').innerHTML=`<h4 style="text-align:center">${T('tb')} (USD)</h4><table>`+
+lines.map(l=>`<tr><td>${l[0]}</td><td class="num">${l[1]?M(l[1]):''}</td><td class="num">${l[2]?M(l[2]):''}</td></tr>`).join('')+
+`<tr><th>TOTAL</th><th class="num">${M(drT)}</th><th class="num">${M(crT)}</th></tr></table>`+prepHTML();
+let incRows='',expRows='',inc=0,exp2=0,showZ=$('showZero').checked;
+[...new Set([...DB.votes,...DB.entries.map(e=>e.vote)])].filter(v=>v!='Opening Balance'&&v!='Contra').forEach(v=>{
+let es=DB.entries.filter(e=>e.vote==v&&!isContra(e));
+let i=es.reduce((a,e)=>a+USD(e.cur,e.rec),0),x=es.reduce((a,e)=>a+USD(e.cur,e.pay),0);inc+=i;exp2+=x;
+if(showZ||i)incRows+=`<tr><td>${v}</td><td class="num">${M(i)}</td></tr>`;
+if(showZ||x)expRows+=`<tr><td>${v}</td><td class="num">${M(x)}</td></tr>`;});
+$('final').innerHTML=`<h4 style="text-align:center">${T('income')} (USD)</h4><table>
+<tr><th>INCOME</th><th>USD</th></tr>${incRows}<tr><th>Total</th><th class="num">${M(inc)}</th></tr>
+<tr><th>EXPENDITURE</th><th>USD</th></tr>${expRows}<tr><th>Total</th><th class="num">(${M(exp2)})</th></tr>
+<tr><th>Surplus/(Deficit)</th><th class="num">${M(inc-exp2)}</th></tr></table>
+<h4 style="text-align:center">${T('sfp')}</h4><table>
+<tr><td>Cash and Bank</td><td class="num">${M(tot)}</td><td>Creditors</td><td class="num">${M(payUSD)}</td></tr>
+<tr><td>Debtors</td><td class="num">${M(recUSD)}</td><td>Accumulated Fund</td><td class="num">${M(tot+recUSD-payUSD)}</td></tr></table>`+prepHTML();
+$('controls').innerHTML=DB.controls.map(x=>`<p>${x.name} ${x.cur} <b>${M(cBal(x))}</b>
+<button class="red" onclick="delControl(${x.id})">Delete</button></p>`).join('');
+$('controlT').innerHTML=controlTHTML('R')+controlTHTML('P')+prepHTML();
+$('users').innerHTML=DB.users.map(u=>u.u+' ('+u.role+')').join('<br>');
+$('tcontrol').innerHTML=DB.controls.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+$('transList').innerHTML=(DB.trans||[]).map((t,i)=>`<p>${t.date} ${t.desc} ${M(t.amt)}
+<button onclick="editTrans(${i})">✏️</button><button onclick="delTrans(${i})">🗑️</button></p>`).join('');
+$('audit').innerHTML=DB.audit.slice(0,100).map(a=>`<p>${a.t} ${a.u} ${a.a}</p>`).join('');
+if(document.activeElement.id!='signName')$('signName').value=DB.signName||'';
+if(document.activeElement.id!='signTitle')$('signTitle').value=DB.signTitle||'';
+if(DB.signature)$('sigImg').src=DB.signature;}
+function adminOK(){let p=prompt('Admin password');return DB.users.some(u=>/admin/i.test(u.role)&&u.p==p);}
+function delTrans(i){if(!adminOK())return;let t=DB.trans[i],c=DB.controls.find(x=>x.id==t.cid);
+if(c)t.type=='charge'?c.amt-=t.amt:c.paid-=t.amt;DB.trans.splice(i,1);save();render();}
+function editTrans(i){if(!adminOK())return;let t=DB.trans[i],a=prompt('Amount',t.amt);if(a==null)return;
+let c=DB.controls.find(x=>x.id==t.cid),d=+a-t.amt;if(c)t.type=='charge'?c.amt+=d:c.paid+=d;t.amt=+a;save();render();}
+function exportExcel(){let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(['<html><body>'+tHTML()+'</body></html>'],{type:'application/vnd.ms-excel'}));
+a.download='cashbook.xls';a.click();}
+function printPDF(){let w=window.open('');
+w.document.write('<style>@page{size:landscape}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border:1px solid #999;padding:4px}.num{text-align:right}</style>'+tHTML());
+w.document.close();w.print();}
+let drawing=false;function initSig(){let c=$('sig'),x=c.getContext('2d');x.lineWidth=2;x.strokeStyle='#000';
+x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+let pos=e=>{let r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
+return[(t.clientX-r.left)*c.width/r.width,(t.clientY-r.top)*c.height/r.height];};
+c.onmousedown=c.ontouchstart=e=>{drawing=true;let[a,b]=pos(e);x.beginPath();x.moveTo(a,b);};
+c.onmousemove=c.ontouchmove=e=>{if(!drawing)return;e.preventDefault();let[a,b]=pos(e);x.lineTo(a,b);x.stroke();};
+c.onmouseup=c.ontouchend=()=>drawing=false;
+if(DB.signature){let im=new Image();im.onload=()=>{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);};im.src=DB.signature;}}
+function clearSig(){let c=$('sig'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}
+function saveSig(){let c=$('sig'),x=c.getContext('2d');x.globalCompositeOperation='destination-over';
+x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';
+DB.signature=c.toDataURL();DB.signName=$('signName').value;DB.signTitle=$('signTitle').value;save();render();alert('Saved');}
+function backup(){let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));a.download='backup.json';a.click();}
+function restore(ev){let r=new FileReader();r.onload=()=>{DB=JSON.parse(r.result);ensureProjects();save();render();};r.readAsText(ev.target.files[0]);}
+ensureProjects();applyTheme();save();
+</script></body></html>
